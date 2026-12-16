@@ -27,6 +27,7 @@
   const hudAmmo = document.getElementById("hud-ammo");
   const hudBest = document.getElementById("hud-best");
   const aimHint = document.getElementById("aim-hint");
+  const rotateBanner = document.getElementById("rotate-banner");
   const levelCard = document.getElementById("level-card");
   const lcTitle = document.getElementById("lc-title");
   const lcMeta = document.getElementById("lc-meta");
@@ -134,6 +135,15 @@
   let viewOffX = 0;
   let viewOffY = 0;
 
+  let isPortraitLocked = false;
+
+  function checkOrientation() {
+    if (!rotateBanner) return;
+    isPortraitLocked = window.innerWidth < window.innerHeight && window.innerWidth < 768;
+    if (isPortraitLocked) dragging = false;
+    rotateBanner.classList.toggle("hidden", !isPortraitLocked);
+  }
+
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     width = canvas.clientWidth;
@@ -143,6 +153,7 @@
     viewScale = Math.min(width / WORLD_W, height / WORLD_H);
     viewOffX = (width - WORLD_W * viewScale) / 2;
     viewOffY = height - WORLD_H * viewScale; // anchor ground near bottom
+    checkOrientation();
   }
 
   function screenToWorld(clientX, clientY) {
@@ -474,6 +485,7 @@
 
   // Slingshot Pointer Controls
   canvas.addEventListener("pointerdown", (e) => {
+    if (isPortraitLocked) return;
     if (!scoresOverlay.classList.contains("hidden") || !levelsOverlay.classList.contains("hidden")) return;
     e.preventDefault();
     ensureAudio();
@@ -597,6 +609,7 @@
   });
 
   window.addEventListener("resize", resize);
+  window.addEventListener("orientationchange", checkOrientation);
 
   // Physics helpers
   function circleRectHit(cx, cy, cr, rx, ry, rw, rh) {
@@ -608,6 +621,7 @@
   }
 
   function update(dt) {
+    if (isPortraitLocked) return;
     animTime += dt;
     if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
 

@@ -14,7 +14,6 @@
   const hudBest = document.getElementById("hud-best");
   const hudGifts = document.getElementById("hud-gifts");
   const startPrompt = document.getElementById("start-prompt");
-  const rotateBanner = document.getElementById("rotate-banner");
   const gameoverCard = document.getElementById("gameover-card");
   const goMedal = document.getElementById("go-medal");
   const goReason = document.getElementById("go-reason");
@@ -165,14 +164,6 @@
     }
   }
 
-  let isPortraitLocked = false;
-
-  function checkOrientation() {
-    if (!rotateBanner) return;
-    isPortraitLocked = window.innerWidth < window.innerHeight && window.innerWidth < 768;
-    rotateBanner.classList.toggle("hidden", !isPortraitLocked);
-  }
-
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     width = canvas.clientWidth;
@@ -184,7 +175,6 @@
       sleigh.y = groundY() * 0.46;
     }
     if (snowflakes.length === 0) initScenery();
-    checkOrientation();
   }
 
   function updateHud() {
@@ -261,7 +251,6 @@
   }
 
   function flap() {
-    if (isPortraitLocked) return;
     if (!scoresOverlay.classList.contains("hidden")) return;
     if (state === "DEAD") {
       if (performance.now() >= deadLockUntil) resetGame();
@@ -356,7 +345,6 @@
     e.stopPropagation();
     resetGame();
   });
-  window.addEventListener("orientationchange", checkOrientation);
   btnSound.addEventListener("click", () => {
     soundOn = !soundOn;
     btnSound.textContent = soundOn ? "🔊" : "🔇";
@@ -375,7 +363,6 @@
 
   // Update
   function update(dt) {
-    if (isPortraitLocked) return;
     animTime += dt;
     if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
     if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - dt * 1.8);

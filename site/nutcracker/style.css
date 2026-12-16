@@ -180,6 +180,43 @@ canvas#game:active {
   margin-top: 0.18rem;
 }
 
+.rotate-banner {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1.5rem;
+  background: rgba(8, 19, 38, 0.94);
+  backdrop-filter: blur(8px);
+}
+
+.rotate-banner.hidden {
+  display: none;
+}
+
+.rotate-icon {
+  font-size: 2.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.rotate-title {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--gold);
+}
+
+.rotate-sub {
+  font-size: 0.88rem;
+  color: var(--muted);
+  max-width: 280px;
+  line-height: 1.45;
+  margin-top: 0.4rem;
+}
+
 .overlay-card {
   position: absolute;
   left: 50%;

@@ -7,7 +7,7 @@
     <title>Nutcracker — ublav Games</title>
     <link rel="manifest" href="/manifest.json" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="style.css?v=2" />
+    <link rel="stylesheet" href="style.css?v=3" />
   </head>
   <body>
     <div id="app">
@@ -47,6 +47,13 @@
         <div id="aim-hint" class="prompt">
           <div class="prompt-title">🪖 Nutcracker</div>
           <div class="prompt-sub">Drag back on the bauble &amp; release to topple all Nutcrackers!</div>
+        </div>
+
+        <!-- Portrait Rotate Lock (Mobile) -->
+        <div id="rotate-banner" class="rotate-banner hidden" role="status">
+          <div class="rotate-icon">📱↻</div>
+          <div class="rotate-title">Rotate to Landscape to Play</div>
+          <div class="rotate-sub">Turn your phone sideways to aim the slingshot and see the full Nutcracker fortress!</div>
         </div>
 
         <!-- Level Clear Banner -->
@@ -114,6 +121,6 @@
       </main>
     </div>
 
-    <script src="game.js?v=2"></script>
+    <script src="game.js?v=3"></script>
   </body>
 </html>
