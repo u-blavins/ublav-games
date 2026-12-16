@@ -15,7 +15,6 @@
   const hudGifts = document.getElementById("hud-gifts");
   const startPrompt = document.getElementById("start-prompt");
   const rotateBanner = document.getElementById("rotate-banner");
-  const btnDismissRotate = document.getElementById("btn-dismiss-rotate");
   const gameoverCard = document.getElementById("gameover-card");
   const goMedal = document.getElementById("go-medal");
   const goReason = document.getElementById("go-reason");
@@ -166,13 +165,12 @@
     }
   }
 
-  let rotateDismissed = false;
+  let isPortraitLocked = false;
 
   function checkOrientation() {
     if (!rotateBanner) return;
-    const isMobilePortrait = window.innerWidth < window.innerHeight && window.innerWidth < 768;
-    if (!isMobilePortrait) rotateDismissed = false; // re-arm if they rotate back later
-    rotateBanner.classList.toggle("hidden", !isMobilePortrait || rotateDismissed);
+    isPortraitLocked = window.innerWidth < window.innerHeight && window.innerWidth < 768;
+    rotateBanner.classList.toggle("hidden", !isPortraitLocked);
   }
 
   function resize() {
@@ -263,6 +261,7 @@
   }
 
   function flap() {
+    if (isPortraitLocked) return;
     if (!scoresOverlay.classList.contains("hidden")) return;
     if (state === "DEAD") {
       if (performance.now() >= deadLockUntil) resetGame();
@@ -357,14 +356,6 @@
     e.stopPropagation();
     resetGame();
   });
-  if (btnDismissRotate) {
-    btnDismissRotate.addEventListener("click", (e) => {
-      e.stopPropagation();
-      rotateDismissed = true;
-      rotateBanner.classList.add("hidden");
-      canvas.focus({ preventScroll: true });
-    });
-  }
   window.addEventListener("orientationchange", checkOrientation);
   btnSound.addEventListener("click", () => {
     soundOn = !soundOn;
@@ -384,6 +375,7 @@
 
   // Update
   function update(dt) {
+    if (isPortraitLocked) return;
     animTime += dt;
     if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
     if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - dt * 1.8);

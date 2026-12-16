@@ -98,13 +98,28 @@
         <a class="game-card" href="/elf-jump/">
           <div class="card-art elfjump-art">
             <span class="art-emoji">🍬</span>
-            <span class="art-badge">New</span>
+            <span class="art-badge">Arcade</span>
           </div>
           <div class="card-body">
             <h2>Elf Jump</h2>
             <p>Bounce an elf sky-high up the North Pole on candy canes! Watch out for moving peppermint canes and frosted canes that snap in half after one jump.</p>
             <div class="card-footer">
               <span id="elfjump-best" class="best-pill">Best: 0m</span>
+              <span class="play-cta">Play →</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="game-card" href="/rudolph-run/">
+          <div class="card-art rudolph-art">
+            <span class="art-emoji">🔴</span>
+            <span class="art-badge">New</span>
+          </div>
+          <div class="card-body">
+            <h2>Rudolph Run</h2>
+            <p>Endless Christmas sprint! Swipe up to leap over snowmen, gift stacks, and ice spikes — swipe down to duck under Christmas robins, toy biplanes, and bauble comets.</p>
+            <div class="card-footer">
+              <span id="rudolph-best" class="best-pill">Best: 0m</span>
               <span class="play-cta">Play →</span>
             </div>
           </div>
@@ -148,6 +163,11 @@
           if (ejRaw) {
             const bestM = Number(JSON.parse(ejRaw).best) || 0;
             if (bestM > 0) document.getElementById("elfjump-best").textContent = `Best: ${bestM}m`;
+          }
+          const rrRaw = localStorage.getItem("rudolph_run_scores_v1");
+          if (rrRaw) {
+            const bestM = Number(JSON.parse(rrRaw).best) || 0;
+            if (bestM > 0) document.getElementById("rudolph-best").textContent = `Best: ${bestM}m`;
           }
         } catch {
           // Ignore storage errors

@@ -131,6 +131,10 @@ a.game-card:focus-visible {
   background: linear-gradient(135deg, #166534 0%, #be123c 52%, #0f172a 100%);
 }
 
+.rudolph-art {
+  background: linear-gradient(135deg, #78350f 0%, #dc2626 52%, #0c4a6e 100%);
+}
+
 .soon-art {
   background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
 }

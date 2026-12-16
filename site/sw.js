@@ -1,4 +1,4 @@
-const CACHE_NAME = "ublav-games-v7";
+const CACHE_NAME = "ublav-games-v9";
 const PRECACHE_URLS = [
   "/",
   "/style.css",
@@ -14,14 +14,17 @@ const PRECACHE_URLS = [
   "/reindeer-dash/style.css?v=4",
   "/reindeer-dash/game.js?v=5",
   "/jingle-sleigh/",
-  "/jingle-sleigh/style.css?v=2",
-  "/jingle-sleigh/game.js?v=2",
+  "/jingle-sleigh/style.css?v=3",
+  "/jingle-sleigh/game.js?v=3",
   "/nutcracker/",
   "/nutcracker/style.css?v=2",
   "/nutcracker/game.js?v=2",
   "/elf-jump/",
   "/elf-jump/style.css?v=1",
   "/elf-jump/game.js?v=1",
+  "/rudolph-run/",
+  "/rudolph-run/style.css?v=1",
+  "/rudolph-run/game.js?v=1",
 ];
 
 self.addEventListener("install", (event) => {
