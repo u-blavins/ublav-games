@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#081326" />
+    <title>Reindeer Dash — ublav Games</title>
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css?v=4" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="hud">
+        <div class="hud-left">
+          <a href="/" class="back-btn" aria-label="Back to ublav Games">← Games</a>
+          <div class="pills">
+            <div class="pill">
+              <span class="label">SCORE</span>
+              <span id="hud-score" class="val">0</span>
+            </div>
+            <div class="pill">
+              <span class="label">BEST</span>
+              <span id="hud-best" class="val gold">0</span>
+            </div>
+            <div class="pill">
+              <span class="label">🔔</span>
+              <span id="hud-bells" class="val">0</span>
+            </div>
+          </div>
+        </div>
+        <div class="hud-right">
+          <button id="btn-sound" class="icon-btn" type="button" aria-label="Toggle sound">🔊</button>
+          <button id="btn-scores" class="icon-btn" type="button" aria-label="High Scores">🏆</button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <canvas id="game"></canvas>
+
+        <!-- Start Prompt -->
+        <div id="start-prompt" class="prompt">
+          <div class="prompt-title">🦌 Reindeer Dash</div>
+          <div class="prompt-sub">Tap to hop forward • Swipe or use arrows to dodge!</div>
+        </div>
+
+        <!-- Mobile D-Pad -->
+        <div class="dpad" aria-label="Directional controls">
+          <button class="dpad-btn up" data-dir="up" type="button" aria-label="Hop forward">▲</button>
+          <button class="dpad-btn left" data-dir="left" type="button" aria-label="Hop left">◀</button>
+          <button class="dpad-btn down" data-dir="down" type="button" aria-label="Hop back">▼</button>
+          <button class="dpad-btn right" data-dir="right" type="button" aria-label="Hop right">▶</button>
+        </div>
+
+        <!-- Game Over Card -->
+        <div id="gameover-card" class="overlay-card hidden">
+          <div id="go-reason" class="card-tag">❄️ WIPEOUT!</div>
+          <div id="go-score" class="card-big gold">0</div>
+          <div id="go-meta" class="card-sub">Best: 0 • Bells: 0</div>
+          <button id="btn-retry" class="primary-btn" type="button">Dash Again!</button>
+        </div>
+
+        <!-- High Scores Modal -->
+        <div id="scores-overlay" class="modal-backdrop hidden">
+          <div class="modal">
+            <div class="modal-header">
+              <h2>🏆 Reindeer Dash Scores</h2>
+              <button id="btn-close-scores" class="close-btn" type="button" aria-label="Close">✕</button>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div class="stat-label">Best Distance</div>
+                <div id="stat-best" class="stat-val gold">0</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Total Bells 🔔</div>
+                <div id="stat-bells" class="stat-val">0</div>
+              </div>
+            </div>
+            <div class="board-section">
+              <h3>Top 5 Runs (Saved in Browser)</h3>
+              <ol id="top-list" class="score-list"></ol>
+            </div>
+            <div class="modal-actions">
+              <button id="btn-scores-ok" class="primary-btn" type="button">Back to Game</button>
+              <button id="btn-reset-scores" class="danger-btn" type="button">Reset</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="game.js?v=5"></script>
+  </body>
+</html>

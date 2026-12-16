@@ -1,0 +1,16 @@
+# Terraform state, caches & local overrides
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+*.tfvars
+!*.tfvars.example
+backend.hcl
+!backend.hcl.example
+imports.tf
+
+# OS & editor files
+.DS_Store
+.vscode/
+.idea/

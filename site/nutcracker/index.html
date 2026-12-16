@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#081326" />
+    <title>Nutcracker — ublav Games</title>
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css?v=2" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="hud">
+        <div class="hud-left">
+          <a href="/" class="back-btn" aria-label="Back to ublav Games">← Games</a>
+          <div class="pills">
+            <div class="pill">
+              <span class="label">LEVEL</span>
+              <span id="hud-level" class="val gold">1</span>
+            </div>
+            <div class="pill">
+              <span class="label">LEFT</span>
+              <span id="hud-left" class="val">3 / 3</span>
+            </div>
+            <div class="pill">
+              <span class="label">BAUBLES</span>
+              <span id="hud-ammo" class="val">🔴🔴🔴</span>
+            </div>
+            <div class="pill">
+              <span class="label">BEST</span>
+              <span id="hud-best" class="val gold">Lv 1</span>
+            </div>
+          </div>
+        </div>
+        <div class="hud-right">
+          <button id="btn-levels" class="icon-btn" type="button" aria-label="Select Level" title="Select Level">📋</button>
+          <button id="btn-sound" class="icon-btn" type="button" aria-label="Toggle sound">🔊</button>
+          <button id="btn-scores" class="icon-btn" type="button" aria-label="High Scores">🏆</button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <canvas id="game" tabindex="0"></canvas>
+
+        <!-- Aim Hint -->
+        <div id="aim-hint" class="prompt">
+          <div class="prompt-title">🪖 Nutcracker</div>
+          <div class="prompt-sub">Drag back on the bauble &amp; release to topple all Nutcrackers!</div>
+        </div>
+
+        <!-- Level Clear Banner -->
+        <div id="level-card" class="overlay-card hidden">
+          <div class="card-tag green">✨ LEVEL CLEARED!</div>
+          <div id="lc-title" class="card-big gold">Level 1</div>
+          <div id="lc-meta" class="card-sub">Next up: 5 Nutcrackers!</div>
+          <button id="btn-next-level" class="primary-btn" type="button">Next Level →</button>
+        </div>
+
+        <!-- Game Over Card -->
+        <div id="gameover-card" class="overlay-card hidden">
+          <div class="card-tag">🎄 OUT OF BAUBLES!</div>
+          <div id="go-level" class="card-big gold">Level 1</div>
+          <div id="go-meta" class="card-sub">Best Level: 1 • Knocked down: 0</div>
+          <div class="card-actions">
+            <button id="btn-retry" class="primary-btn" type="button">Retry Level 1</button>
+            <button id="btn-go-levels" class="secondary-btn" type="button">Choose Level</button>
+          </div>
+        </div>
+
+        <!-- Level Select Modal -->
+        <div id="levels-overlay" class="modal-backdrop hidden">
+          <div class="modal">
+            <div class="modal-header">
+              <h2>📋 Select Level</h2>
+              <button id="btn-close-levels" class="close-btn" type="button" aria-label="Close">✕</button>
+            </div>
+            <p class="modal-note">Pick any unlocked level to play or continue where you left off.</p>
+            <div id="levels-grid" class="levels-grid"></div>
+            <div class="modal-actions">
+              <button id="btn-levels-ok" class="primary-btn" type="button">Back to Game</button>
+              <button id="btn-restart-lv1" class="secondary-btn" type="button">Level 1</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- High Scores Modal -->
+        <div id="scores-overlay" class="modal-backdrop hidden">
+          <div class="modal">
+            <div class="modal-header">
+              <h2>🏆 Nutcracker Records</h2>
+              <button id="btn-close-scores" class="close-btn" type="button" aria-label="Close">✕</button>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div class="stat-label">Highest Level</div>
+                <div id="stat-best" class="stat-val gold">Lv 1</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Total Toppled 🪖</div>
+                <div id="stat-toppled" class="stat-val">0</div>
+              </div>
+            </div>
+            <div class="board-section">
+              <h3>Top 5 Runs (Saved in Browser)</h3>
+              <ol id="top-list" class="score-list"></ol>
+            </div>
+            <div class="modal-actions">
+              <button id="btn-scores-ok" class="primary-btn" type="button">Back to Game</button>
+              <button id="btn-reset-scores" class="danger-btn" type="button">Reset</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="game.js?v=2"></script>
+  </body>
+</html>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#081326" />
+    <title>Elf Sling — ublav Games</title>
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css?v=4" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="hud">
+        <div class="hud-left">
+          <a href="/" class="back-btn" aria-label="Back to ublav Games">← Games</a>
+          <div id="turn-badge" class="turn-badge">
+            <span id="turn-dot" class="turn-dot"></span>
+            <span id="turn-name">Jingle</span>
+          </div>
+          <div class="pills">
+            <div class="pill">
+              <span class="label">DIST</span>
+              <span id="hud-dist" class="val">0.0m</span>
+            </div>
+            <div class="pill">
+              <span class="label">TIME</span>
+              <span id="hud-timer" class="val">7.0s</span>
+            </div>
+            <div class="pill">
+              <span class="label">BEST</span>
+              <span id="hud-best" class="val gold">0.0m</span>
+            </div>
+          </div>
+        </div>
+        <div class="hud-right">
+          <button id="btn-sound" class="icon-btn" type="button" aria-label="Toggle sound">🔊</button>
+          <button id="btn-scores" class="icon-btn" type="button" aria-label="High Scores">🏆</button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <canvas id="game"></canvas>
+
+        <!-- Momentum & Single Release Control -->
+        <div id="controls" class="controls hidden">
+          <div class="meter-wrap">
+            <span class="meter-label">SWING POWER</span>
+            <div class="meter-track">
+              <div id="power-fill" class="meter-fill"></div>
+            </div>
+            <span id="rhythm-hint" class="rhythm-hint">Building speed...</span>
+          </div>
+          <div class="btn-row">
+            <button id="btn-release" class="ctrl-btn release-btn" type="button">
+              <span class="ctrl-main">🚀 RELEASE!</span>
+              <span class="ctrl-sub">Tap anywhere or press Space on the upswing</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Turn Transition Banner -->
+        <div id="turn-banner" class="overlay-card hidden">
+          <div id="turn-banner-tag" class="card-tag">UP NEXT</div>
+          <div id="turn-banner-title" class="card-title">Jingle</div>
+          <div id="turn-banner-sub" class="card-sub">Pass the phone &amp; get ready to release!</div>
+          <button id="btn-start-turn" class="primary-btn" type="button">Grab the Rope!</button>
+        </div>
+
+        <!-- Landing Result Banner -->
+        <div id="result-banner" class="overlay-card hidden">
+          <div id="result-tag" class="card-tag">GREAT LAUNCH!</div>
+          <div id="result-dist" class="card-big gold">142.6m</div>
+          <div id="result-meta" class="card-sub">Release angle: 41° • Peak: 34m</div>
+          <button id="btn-next-turn" class="primary-btn" type="button">Next Elf</button>
+        </div>
+
+        <!-- Setup Modal -->
+        <div id="setup-overlay" class="modal-backdrop">
+          <div class="modal">
+            <div class="modal-header">
+              <h2>🧝 Elf Sling</h2>
+              <a href="/" class="close-btn link-btn" aria-label="Back to Games">✕</a>
+            </div>
+            <p class="modal-desc">
+              4 elves take turns swinging on a North Pole rope! Your elf automatically builds speed — time your <strong>Release</strong> on the forward upswing to clear the 150m Christmas Tree and launch as far as you can.
+            </p>
+
+            <div class="setup-section">
+              <label class="setup-label">Human Players (rest filled by CPU Elves)</label>
+              <div class="count-row" id="human-count-row">
+                <button type="button" class="count-btn" data-count="1">1P</button>
+                <button type="button" class="count-btn" data-count="2">2P</button>
+                <button type="button" class="count-btn" data-count="3">3P</button>
+                <button type="button" class="count-btn active" data-count="4">4P</button>
+              </div>
+            </div>
+
+            <div id="player-inputs" class="player-inputs"></div>
+
+            <button id="btn-start-match" class="primary-btn" type="button">Start 4-Elf Match!</button>
+          </div>
+        </div>
+
+        <!-- Podium Modal -->
+        <div id="podium-overlay" class="modal-backdrop hidden">
+          <div class="modal">
+            <div class="modal-header">
+              <h2>🏆 Match Podium</h2>
+            </div>
+            <ol id="podium-list" class="podium-list"></ol>
+            <div class="modal-actions">
+              <button id="btn-rematch" class="primary-btn" type="button">Play Again</button>
+              <button id="btn-change-players" class="secondary-btn" type="button">Players</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- High Scores Modal -->
+        <div id="scores-overlay" class="modal-backdrop hidden">
+          <div class="modal">
+            <div class="modal-header">
+              <h2>🏆 Elf Sling Records</h2>
+              <button id="btn-close-scores" class="close-btn" type="button" aria-label="Close">✕</button>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">All-Time Record</div>
+              <div id="stat-best" class="stat-val gold">0.0m</div>
+            </div>
+            <div class="board-section">
+              <h3>Top 5 Flights (Saved in Browser)</h3>
+              <ol id="top-list" class="score-list"></ol>
+            </div>
+            <div class="modal-actions">
+              <button id="btn-scores-ok" class="primary-btn" type="button">Back to Game</button>
+              <button id="btn-reset-scores" class="danger-btn" type="button">Reset</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="game.js?v=4"></script>
+  </body>
+</html>

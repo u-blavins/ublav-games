@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#081326" />
+    <title>Jingle Sleigh — ublav Games</title>
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css?v=2" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="hud">
+        <div class="hud-left">
+          <a href="/" class="back-btn" aria-label="Back to ublav Games">← Games</a>
+          <div class="pills">
+            <div class="pill">
+              <span class="label">SCORE</span>
+              <span id="hud-score" class="val">0</span>
+            </div>
+            <div class="pill">
+              <span class="label">BEST</span>
+              <span id="hud-best" class="val gold">0</span>
+            </div>
+            <div class="pill">
+              <span class="label">🎁</span>
+              <span id="hud-gifts" class="val">0</span>
+            </div>
+          </div>
+        </div>
+        <div class="hud-right">
+          <button id="btn-sound" class="icon-btn" type="button" aria-label="Toggle sound">🔊</button>
+          <button id="btn-scores" class="icon-btn" type="button" aria-label="High Scores">🏆</button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <canvas id="game" tabindex="0"></canvas>
+
+        <!-- Start Prompt -->
+        <div id="start-prompt" class="prompt">
+          <div class="prompt-title">🛷 Jingle Sleigh</div>
+          <div class="prompt-sub">Tap or press Space to fly Santa's sleigh past chimneys &amp; candy-cane towers!</div>
+        </div>
+
+        <!-- Portrait Rotate Tip (Mobile) -->
+        <div id="rotate-banner" class="rotate-banner hidden" role="status">
+          <div class="rotate-icon">📱↻</div>
+          <div class="rotate-title">Rotate for Best Flight</div>
+          <div class="rotate-sub">Turn your phone sideways (landscape) for a wider view of upcoming chimneys &amp; candy towers!</div>
+          <button id="btn-dismiss-rotate" class="rotate-dismiss" type="button">Play Portrait Anyway</button>
+        </div>
+
+        <!-- Game Over Card -->
+        <div id="gameover-card" class="overlay-card hidden">
+          <div id="go-medal" class="card-medal"></div>
+          <div id="go-reason" class="card-tag">❄️ CRASH LANDING!</div>
+          <div id="go-score" class="card-big gold">0</div>
+          <div id="go-meta" class="card-sub">Best: 0 • Gifts: 0 🎁</div>
+          <button id="btn-retry" class="primary-btn" type="button">Fly Again!</button>
+        </div>
+
+        <!-- High Scores Modal -->
+        <div id="scores-overlay" class="modal-backdrop hidden">
+          <div class="modal">
+            <div class="modal-header">
+              <h2>🏆 Jingle Sleigh Scores</h2>
+              <button id="btn-close-scores" class="close-btn" type="button" aria-label="Close">✕</button>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div class="stat-label">Best Flight</div>
+                <div id="stat-best" class="stat-val gold">0</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Total Gifts 🎁</div>
+                <div id="stat-gifts" class="stat-val">0</div>
+              </div>
+            </div>
+            <div class="board-section">
+              <h3>Top 5 Flights (Saved in Browser)</h3>
+              <ol id="top-list" class="score-list"></ol>
+            </div>
+            <div class="modal-actions">
+              <button id="btn-scores-ok" class="primary-btn" type="button">Back to Game</button>
+              <button id="btn-reset-scores" class="danger-btn" type="button">Reset</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="game.js?v=2"></script>
+  </body>
+</html>

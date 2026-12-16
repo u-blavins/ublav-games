@@ -1,0 +1,8 @@
+domain_name  = "games.example.com"
+aws_region   = "eu-west-1"
+aws_profile  = "my-aws-profile"
+project_name = "my-games"
+display_name = "My Games"
+environment  = "dev"
+repo_name    = "ublav-games"
+stack_name   = "infra"

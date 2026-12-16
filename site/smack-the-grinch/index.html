@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b172a" />
+    <title>Smack the Grinch — ublav Games</title>
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css?v=4" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="hud">
+        <div class="hud-left">
+          <a href="/" class="back-btn" aria-label="Back to ublav Games" title="Back to ublav Games">← Games</a>
+          <div class="brand">
+            <span class="badge">🎄</span>
+            <h1>Smack the Grinch</h1>
+          </div>
+          <div class="pills">
+            <div class="pill">
+              <span class="label">DIST</span>
+              <span id="hud-dist" class="val">0.0m</span>
+            </div>
+            <div class="pill">
+              <span class="label">BEST</span>
+              <span id="hud-best" class="val gold">0.0m</span>
+            </div>
+            <div class="pill">
+              <span class="label">TRY</span>
+              <span id="hud-round" class="val">1 / 5</span>
+            </div>
+          </div>
+        </div>
+        <div class="hud-right">
+          <button id="btn-sound" class="icon-btn" type="button" aria-label="Toggle sound" title="Toggle sound">🔊</button>
+          <button id="btn-scores" class="icon-btn" type="button" aria-label="Leaderboard" title="Scores">🏆</button>
+        </div>
+      </header>
+
+      <div id="toast" class="toast hidden" role="status"></div>
+
+      <main class="stage">
+        <canvas id="game"></canvas>
+
+        <div id="prompt" class="prompt">
+          <div id="prompt-title" class="prompt-title">Tap anywhere to jump!</div>
+          <div id="prompt-sub" class="prompt-sub">Then tap again to swing the candy-cane bat!</div>
+        </div>
+
+        <div id="result-banner" class="result-banner hidden">
+          <div id="result-tag" class="result-tag">NICE SMACK!</div>
+          <div id="result-dist" class="result-dist">245.3m</div>
+          <div id="result-meta" class="result-meta">Bounces: 3 • Peak: 42m</div>
+          <button id="btn-next" class="primary-btn" type="button">Next Try</button>
+        </div>
+      </main>
+
+      <!-- Leaderboard / Round Summary Modal -->
+      <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal">
+          <div class="modal-header">
+            <h2 id="modal-title">🏆 High Scores</h2>
+            <button id="btn-close-modal" class="close-btn" type="button" aria-label="Close">✕</button>
+          </div>
+          <div id="session-summary" class="session-summary hidden">
+            <div class="summary-row">
+              <span>5-Try Total</span>
+              <strong id="summary-total">0.0m</strong>
+            </div>
+            <div class="summary-row">
+              <span>Best Hit This Round</span>
+              <strong id="summary-best">0.0m</strong>
+            </div>
+            <div id="summary-tries" class="summary-tries"></div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">All-Time Best Hit</div>
+              <div id="stat-best-hit" class="stat-val gold">0.0m</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Best 5-Try Total</div>
+              <div id="stat-best-total" class="stat-val">0.0m</div>
+            </div>
+          </div>
+
+          <div class="board-section">
+            <h3>Top 5 Hits (Saved in Browser)</h3>
+            <ol id="top-hits-list" class="score-list"></ol>
+          </div>
+
+          <div class="modal-actions">
+            <button id="btn-new-session" class="primary-btn" type="button">Play 5-Try Round</button>
+            <button id="btn-reset-scores" class="danger-btn" type="button">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="game.js?v=5"></script>
+  </body>
+</html>
