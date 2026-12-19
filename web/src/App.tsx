@@ -1,0 +1,18 @@
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { SmackTheGrinchGame } from "./games/smack-the-grinch/SmackTheGrinchGame";
+import { ComingSoonPage } from "./pages/ComingSoonPage";
+import { HomePage } from "./pages/HomePage";
+
+export function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/smack-the-grinch" element={<SmackTheGrinchGame />} />
+        <Route path="/smack-the-grinch/" element={<SmackTheGrinchGame />} />
+        <Route path="/:slug" element={<ComingSoonPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
