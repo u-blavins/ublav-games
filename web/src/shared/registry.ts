@@ -1,4 +1,4 @@
-import { loadSmackScores, readJsonStorage, STORAGE_KEYS } from "./storage";
+import { loadElfSlingScores, loadSmackScores, readJsonStorage, STORAGE_KEYS } from "./storage";
 
 export interface GameEntry {
   slug: string;
@@ -34,10 +34,9 @@ export const GAMES: GameEntry[] = [
     artClass: "elf-art",
     description:
       "4-player turn-based rope swing! Pump in rhythm to build speed, release on the upswing, and fly past the 150m Christmas Tree to win the podium.",
-    implemented: false,
+    implemented: true,
     getBestLabel: () => {
-      const data = readJsonStorage<{ best?: number }>(STORAGE_KEYS.elfSling, {});
-      const best = Number(data.best) || 0;
+      const { best } = loadElfSlingScores();
       return `Best: ${best.toFixed(1)}m`;
     },
   },

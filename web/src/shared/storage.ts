@@ -25,6 +25,21 @@ export const EMPTY_SMACK_SCORES: SmackScores = {
   topHits: [],
 };
 
+export interface ElfSlingTopEntry {
+  name: string;
+  dist: number;
+}
+
+export interface ElfSlingScores {
+  best: number;
+  top: ElfSlingTopEntry[];
+}
+
+export const EMPTY_ELF_SLING_SCORES: ElfSlingScores = {
+  best: 0,
+  top: [],
+};
+
 export function readJsonStorage<T>(key: string, fallback: T): T {
   try {
     const raw = window.localStorage.getItem(key);
@@ -66,6 +81,34 @@ export function saveSmackScores(scores: SmackScores): void {
 export function resetSmackScores(): SmackScores {
   const empty: SmackScores = { bestHit: 0, bestTotal: 0, topHits: [] };
   saveSmackScores(empty);
+  return empty;
+}
+
+export function loadElfSlingScores(): ElfSlingScores {
+  const parsed = readJsonStorage<Partial<ElfSlingScores>>(
+    STORAGE_KEYS.elfSling,
+    EMPTY_ELF_SLING_SCORES
+  );
+  return {
+    best: Number(parsed.best) || 0,
+    top: Array.isArray(parsed.top)
+      ? parsed.top
+          .map((item) => ({
+            name: String(item?.name ?? ""),
+            dist: Number(item?.dist) || 0,
+          }))
+          .filter((item) => Number.isFinite(item.dist) && item.dist > 0)
+      : [],
+  };
+}
+
+export function saveElfSlingScores(scores: ElfSlingScores): void {
+  writeJsonStorage(STORAGE_KEYS.elfSling, scores);
+}
+
+export function resetElfSlingScores(): ElfSlingScores {
+  const empty: ElfSlingScores = { best: 0, top: [] };
+  saveElfSlingScores(empty);
   return empty;
 }
 

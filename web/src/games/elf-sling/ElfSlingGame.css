@@ -1,0 +1,500 @@
+.elf-sling-app {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.elf-sling-app .hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: calc(env(safe-area-inset-top, 0px) + 0.55rem) 0.7rem 0.55rem;
+  background: linear-gradient(180deg, rgba(8, 19, 38, 0.9) 0%, rgba(8, 19, 38, 0) 100%);
+  pointer-events: none;
+}
+
+.elf-sling-app .hud-left,
+.elf-sling-app .hud-right {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  pointer-events: auto;
+}
+
+.elf-sling-app .back-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 0.65rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(11, 23, 42, 0.88);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+}
+
+.elf-sling-app .turn-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 38px;
+  padding: 0 0.65rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(11, 23, 42, 0.88);
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.elf-sling-app .turn-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--green);
+}
+
+.elf-sling-app .pills {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.elf-sling-app .pill {
+  display: flex;
+  flex-direction: column;
+  padding: 0.2rem 0.5rem;
+  border-radius: 10px;
+  background: rgba(11, 23, 42, 0.88);
+  border: 1px solid var(--border);
+  min-width: 56px;
+}
+
+.elf-sling-app .pill .label {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.elf-sling-app .pill .val {
+  font-size: 0.86rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.elf-sling-app .gold {
+  color: var(--gold);
+}
+
+.elf-sling-app .icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(11, 23, 42, 0.88);
+  color: var(--text);
+  font-size: 1.05rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.elf-sling-app .stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.elf-sling-app canvas#game {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.elf-sling-app .controls {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.85rem);
+  transform: translateX(-50%);
+  width: min(520px, calc(100% - 1.25rem));
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  z-index: 12;
+}
+
+.elf-sling-app .meter-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: 12px;
+  background: rgba(11, 23, 42, 0.88);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+}
+
+.elf-sling-app .meter-label {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.elf-sling-app .meter-track {
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2);
+  overflow: hidden;
+}
+
+.elf-sling-app .meter-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #4ade80, #fbbf24);
+  transition: width 0.08s linear;
+}
+
+.elf-sling-app .rhythm-hint {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #38bdf8;
+  white-space: nowrap;
+}
+
+.elf-sling-app .btn-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+}
+
+.elf-sling-app .ctrl-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.8rem 0.7rem;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.08s ease, box-shadow 0.12s ease;
+}
+
+.elf-sling-app .ctrl-btn:active {
+  transform: scale(0.96);
+}
+
+.elf-sling-app .ctrl-main {
+  font-size: 1.05rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.elf-sling-app .ctrl-sub {
+  font-size: 0.7rem;
+  opacity: 0.85;
+  margin-top: 0.1rem;
+}
+
+.elf-sling-app .release-btn {
+  background: linear-gradient(135deg, #dc2626, #f59e0b);
+  color: #fffbeb;
+  border-color: rgba(253, 224, 71, 0.5);
+}
+
+.elf-sling-app .release-btn.sweet {
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.65);
+}
+
+.elf-sling-app .overlay-card {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  padding: 1.25rem 1.5rem;
+  border-radius: 18px;
+  background: rgba(11, 23, 42, 0.95);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  min-width: 260px;
+  max-width: calc(100% - 2rem);
+  z-index: 15;
+}
+
+.elf-sling-app .card-tag {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--green);
+  text-transform: uppercase;
+}
+
+.elf-sling-app .card-title {
+  font-size: 1.6rem;
+  font-weight: 900;
+  margin: 0.25rem 0;
+}
+
+.elf-sling-app .card-big {
+  font-size: 2.4rem;
+  font-weight: 900;
+  margin: 0.2rem 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.elf-sling-app .card-sub {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+
+.elf-sling-app .primary-btn,
+.elf-sling-app .secondary-btn,
+.elf-sling-app .danger-btn {
+  border: none;
+  border-radius: 12px;
+  padding: 0.78rem 1.15rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.elf-sling-app .primary-btn {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: #052e16;
+  width: 100%;
+}
+
+.elf-sling-app .secondary-btn {
+  background: rgba(148, 163, 184, 0.16);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.elf-sling-app .danger-btn {
+  background: rgba(248, 113, 113, 0.15);
+  color: #f87171;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+}
+
+.elf-sling-app .modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.elf-sling-app .modal {
+  width: 100%;
+  max-width: 410px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: #0f172a;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 1.2rem;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.elf-sling-app .modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.7rem;
+}
+
+.elf-sling-app .modal-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.elf-sling-app .modal-desc {
+  margin: 0 0 1rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.elf-sling-app .close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 1rem;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+
+.elf-sling-app .setup-section {
+  margin-bottom: 0.85rem;
+}
+
+.elf-sling-app .setup-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 0.45rem;
+}
+
+.elf-sling-app .count-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.45rem;
+}
+
+.elf-sling-app .count-btn {
+  padding: 0.55rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(30, 41, 59, 0.6);
+  color: var(--text);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.elf-sling-app .count-btn.active {
+  background: rgba(34, 197, 94, 0.2);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.elf-sling-app .player-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.elf-sling-app .player-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.55);
+  border: 1px solid var(--border);
+}
+
+.elf-sling-app .player-row input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  outline: none;
+}
+
+.elf-sling-app .player-row input:disabled {
+  color: var(--muted);
+}
+
+.elf-sling-app .podium-list,
+.elf-sling-app .score-list {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.elf-sling-app .podium-item,
+.elf-sling-app .score-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.55);
+  border: 1px solid var(--border);
+  font-size: 0.92rem;
+}
+
+.elf-sling-app .podium-item.winner {
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.elf-sling-app .podium-left {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 800;
+}
+
+.elf-sling-app .stat-box {
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.7rem;
+  text-align: center;
+  margin-bottom: 0.9rem;
+}
+
+.elf-sling-app .stat-label {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.elf-sling-app .stat-val {
+  font-size: 1.5rem;
+  font-weight: 900;
+  margin-top: 0.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.elf-sling-app .board-section h3 {
+  margin: 0 0 0.45rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.elf-sling-app .modal-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.6rem;
+}
+
+@media (max-width: 560px) {
+  .elf-sling-app .rhythm-hint,
+  .elf-sling-app .turn-badge {
+    display: none;
+  }
+}
