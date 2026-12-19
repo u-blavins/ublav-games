@@ -1,0 +1,105 @@
+.nutcracker-app .pill {
+  min-width: 50px;
+}
+
+.nutcracker-app .rotate-banner {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  background: rgba(8, 19, 38, 0.96);
+  backdrop-filter: blur(8px);
+}
+
+.nutcracker-app .rotate-banner.hidden {
+  display: none;
+}
+
+.nutcracker-app .rotate-icon {
+  font-size: 2.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.nutcracker-app .rotate-title {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--gold);
+}
+
+.nutcracker-app .rotate-sub {
+  font-size: 0.88rem;
+  color: var(--muted);
+  max-width: 280px;
+  line-height: 1.45;
+  margin-top: 0.4rem;
+}
+
+.nutcracker-app .overlay-card.hidden {
+  display: none;
+}
+
+.nutcracker-app .card-tag {
+  color: #f87171;
+}
+
+.nutcracker-app .card-tag.green {
+  color: var(--green);
+}
+
+.nutcracker-app .secondary-btn {
+  width: 100%;
+}
+
+.nutcracker-app .card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.nutcracker-app .modal-note {
+  margin: 0 0 0.8rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.nutcracker-app .levels-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.nutcracker-app .level-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 0.3rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(30, 41, 59, 0.7);
+  color: var(--text);
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.nutcracker-app .level-tile.current {
+  border-color: var(--gold);
+  background: rgba(251, 191, 36, 0.16);
+  color: var(--gold);
+}
+
+.nutcracker-app .level-tile small {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 0.1rem;
+}

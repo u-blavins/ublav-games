@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import { sound } from "../../shared/audio";
+import { GameHud } from "../../shared/components/GameHud";
+import { ScoreModal } from "../../shared/components/ScoreModal";
+import { useGameCanvas } from "../../shared/hooks/useGameCanvas";
 import {
   loadReindeerDashScores,
   resetReindeerDashScores,
@@ -39,7 +41,6 @@ function playReindeerSfx(events: ReindeerEvent[]): void {
 export function ReindeerDashGame() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const worldRef = useRef<ReindeerWorld | null>(null);
-  const dprRef = useRef(1);
   const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const [scores, setScores] = useState<ReindeerDashScores>(() => loadReindeerDashScores());
@@ -90,67 +91,35 @@ export function ReindeerDashGame() {
     setDeath(info);
   }, []);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const syncSize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      dprRef.current = dpr;
-      const width = canvas.clientWidth || window.innerWidth;
-      const height = canvas.clientHeight || window.innerHeight;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
+  useGameCanvas(canvasRef, {
+    onResize: (width, height) => {
       if (!worldRef.current) {
         worldRef.current = createReindeerWorld(width, height);
       } else {
         resizeReindeerWorld(worldRef.current, width, height);
       }
-    };
-
-    syncSize();
-    window.addEventListener("resize", syncSize);
-
-    let rafId = 0;
-    let lastTs = 0;
-
-    const loop = (ts: number) => {
-      if (!lastTs) lastTs = ts;
-      const dt = Math.min(0.05, (ts - lastTs) / 1000);
-      lastTs = ts;
-
+    },
+    onFrame: (ctx, dt, dpr) => {
       const world = worldRef.current;
-      if (world) {
-        const result = stepReindeerWorld(world, dt);
-        if (result.events.length > 0) {
-          playReindeerSfx(result.events);
-        }
-        if (world.score !== lastScoreRef.current) {
-          lastScoreRef.current = world.score;
-          setScore(world.score);
-        }
-        if (world.runBells !== lastBellsRef.current) {
-          lastBellsRef.current = world.runBells;
-          setRunBells(world.runBells);
-        }
-        if (result.death) {
-          handleDeath(result.death);
-        }
-        renderReindeerWorld(ctx, world, dprRef.current);
+      if (!world) return;
+      const result = stepReindeerWorld(world, dt);
+      if (result.events.length > 0) {
+        playReindeerSfx(result.events);
       }
-
-      rafId = window.requestAnimationFrame(loop);
-    };
-
-    rafId = window.requestAnimationFrame(loop);
-
-    return () => {
-      window.cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", syncSize);
-    };
-  }, [handleDeath]);
+      if (world.score !== lastScoreRef.current) {
+        lastScoreRef.current = world.score;
+        setScore(world.score);
+      }
+      if (world.runBells !== lastBellsRef.current) {
+        lastBellsRef.current = world.runBells;
+        setRunBells(world.runBells);
+      }
+      if (result.death) {
+        handleDeath(result.death);
+      }
+      renderReindeerWorld(ctx, world, dpr);
+    },
+  });
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -179,46 +148,17 @@ export function ReindeerDashGame() {
   }, [handleMove, handleReset]);
 
   return (
-    <div id="app" className="reindeer-dash-app">
-      <header className="hud">
-        <div className="hud-left">
-          <Link to="/" className="back-btn" aria-label="Back to ublav Games">
-            ← Games
-          </Link>
-          <div className="pills">
-            <div className="pill">
-              <span className="label">SCORE</span>
-              <span className="val">{score}</span>
-            </div>
-            <div className="pill">
-              <span className="label">BEST</span>
-              <span className="val gold">{scores.best}</span>
-            </div>
-            <div className="pill">
-              <span className="label">🔔</span>
-              <span className="val">{runBells}</span>
-            </div>
-          </div>
-        </div>
-        <div className="hud-right">
-          <button
-            className="icon-btn"
-            type="button"
-            aria-label="Toggle sound"
-            onClick={() => setMuted(sound.toggleMute())}
-          >
-            {muted ? "🔇" : "🔊"}
-          </button>
-          <button
-            className="icon-btn"
-            type="button"
-            aria-label="High Scores"
-            onClick={() => setScoresOpen(true)}
-          >
-            🏆
-          </button>
-        </div>
-      </header>
+    <div id="app" className="game-app reindeer-dash-app">
+      <GameHud
+        pills={[
+          { label: "SCORE", value: String(score) },
+          { label: "BEST", value: String(scores.best), gold: true },
+          { label: "🔔", value: String(runBells) },
+        ]}
+        muted={muted}
+        onToggleSound={() => setMuted(sound.toggleMute())}
+        onOpenScores={() => setScoresOpen(true)}
+      />
 
       <main className="stage">
         <canvas
@@ -289,76 +229,35 @@ export function ReindeerDashGame() {
         )}
 
         {scoresOpen && (
-          <div
-            className="modal-backdrop"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Reindeer Dash Scores"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) setScoresOpen(false);
+          <ScoreModal
+            title="🏆 Reindeer Dash Scores"
+            ariaLabel="Reindeer Dash Scores"
+            stats={[
+              { label: "Best Distance", value: String(scores.best), gold: true },
+              { label: "Total Bells 🔔", value: String(scores.totalBells) },
+            ]}
+            listHeading="Top 5 Runs (Saved in Browser)"
+            entries={scores.top.map((r, i) => ({
+              key: `${r.score}-${r.date}-${i}`,
+              left: (
+                <span>
+                  #{i + 1} — {r.date}
+                </span>
+              ),
+              right: (
+                <strong>
+                  {r.score} ({r.bells} 🔔)
+                </strong>
+              ),
+            }))}
+            emptyText="No dashes yet — hop in!"
+            onClose={() => setScoresOpen(false)}
+            onReset={() => {
+              const empty = resetReindeerDashScores();
+              scoresRef.current = empty;
+              setScores(empty);
             }}
-          >
-            <div className="modal">
-              <div className="modal-header">
-                <h2>🏆 Reindeer Dash Scores</h2>
-                <button
-                  className="close-btn"
-                  type="button"
-                  aria-label="Close"
-                  onClick={() => setScoresOpen(false)}
-                >
-                  ✕
-                </button>
-              </div>
-              <div className="stats-grid">
-                <div className="stat-box">
-                  <div className="stat-label">Best Distance</div>
-                  <div className="stat-val gold">{scores.best}</div>
-                </div>
-                <div className="stat-box">
-                  <div className="stat-label">Total Bells 🔔</div>
-                  <div className="stat-val">{scores.totalBells}</div>
-                </div>
-              </div>
-              <div className="board-section">
-                <h3>Top 5 Runs (Saved in Browser)</h3>
-                <ol className="score-list">
-                  {scores.top.length === 0 ? (
-                    <li>
-                      <span>No dashes yet — hop in!</span>
-                    </li>
-                  ) : (
-                    scores.top.map((r, i) => (
-                      <li key={`${r.score}-${r.date}-${i}`}>
-                        <span>
-                          #{i + 1} — {r.date}
-                        </span>
-                        <strong>
-                          {r.score} ({r.bells} 🔔)
-                        </strong>
-                      </li>
-                    ))
-                  )}
-                </ol>
-              </div>
-              <div className="modal-actions">
-                <button className="primary-btn" type="button" onClick={() => setScoresOpen(false)}>
-                  Back to Game
-                </button>
-                <button
-                  className="danger-btn"
-                  type="button"
-                  onClick={() => {
-                    const empty = resetReindeerDashScores();
-                    scoresRef.current = empty;
-                    setScores(empty);
-                  }}
-                >
-                  Reset
-                </button>
-              </div>
-            </div>
-          </div>
+          />
         )}
       </main>
     </div>

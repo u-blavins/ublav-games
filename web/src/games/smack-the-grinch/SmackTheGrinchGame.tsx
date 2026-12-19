@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sound } from "../../shared/audio";
 import { GameHud } from "../../shared/components/GameHud";
+import { ScoreModal } from "../../shared/components/ScoreModal";
+import { useGameCanvas } from "../../shared/hooks/useGameCanvas";
 import {
   loadSmackScores,
   mergeMigratedSmackScores,
@@ -42,7 +44,6 @@ function playEventSfx(events: EngineEvent[]): void {
 export function SmackTheGrinchGame() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const worldRef = useRef<WorldState | null>(null);
-  const dprRef = useRef(1);
 
   const [scores, setScores] = useState<SmackScores>(() => loadSmackScores());
   const scoresRef = useRef<SmackScores>(scores);
@@ -73,7 +74,6 @@ export function SmackTheGrinchGame() {
   const modalOpenRef = useRef(modalOpen);
   modalOpenRef.current = modalOpen;
 
-  // Cross-subdomain #migrate= import on mount
   useEffect(() => {
     const { scores: merged, imported } = mergeMigratedSmackScores(
       scoresRef.current,
@@ -198,69 +198,35 @@ export function SmackTheGrinchGame() {
     }
   }, [nextTryOrSummary]);
 
-  // Initialize canvas, resize observer, and RAF loop
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const syncSize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      dprRef.current = dpr;
-      const width = canvas.clientWidth || window.innerWidth;
-      const height = canvas.clientHeight || window.innerHeight;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
+  useGameCanvas(canvasRef, {
+    onResize: (width, height) => {
       if (!worldRef.current) {
         worldRef.current = createWorld(width, height);
       } else {
         resizeWorld(worldRef.current, width, height);
       }
-    };
-
-    syncSize();
-    window.addEventListener("resize", syncSize);
-
-    let rafId = 0;
-    let lastTs = 0;
-
-    const loop = (ts: number) => {
-      if (!lastTs) lastTs = ts;
-      const dt = Math.min(0.05, (ts - lastTs) / 1000);
-      lastTs = ts;
-
+    },
+    onFrame: (ctx, dt, dpr) => {
       const world = worldRef.current;
-      if (world) {
-        const events = stepWorld(world, dt);
-        if (events.length > 0) {
-          playEventSfx(events);
-          if (events.includes("landed")) {
-            handleLanded();
-          }
+      if (!world) return;
+      const events = stepWorld(world, dt);
+      if (events.length > 0) {
+        playEventSfx(events);
+        if (events.includes("landed")) {
+          handleLanded();
         }
-        if (world.phase === "FALLING" || world.phase === "FLYING") {
-          const nextLabel = `${getDistanceMeters(world).toFixed(1)}m`;
-          if (nextLabel !== lastDistLabelRef.current) {
-            lastDistLabelRef.current = nextLabel;
-            setDistLabel(nextLabel);
-          }
-        }
-        renderWorld(ctx, world, dprRef.current, scoresRef.current.bestHit);
       }
+      if (world.phase === "FALLING" || world.phase === "FLYING") {
+        const nextLabel = `${getDistanceMeters(world).toFixed(1)}m`;
+        if (nextLabel !== lastDistLabelRef.current) {
+          lastDistLabelRef.current = nextLabel;
+          setDistLabel(nextLabel);
+        }
+      }
+      renderWorld(ctx, world, dpr, scoresRef.current.bestHit);
+    },
+  });
 
-      rafId = window.requestAnimationFrame(loop);
-    };
-
-    rafId = window.requestAnimationFrame(loop);
-
-    return () => {
-      window.cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", syncSize);
-    };
-  }, [handleLanded]);
-
-  // Keyboard controls (Space / Enter)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.code === "Space" || e.code === "Enter") {
@@ -273,27 +239,11 @@ export function SmackTheGrinchGame() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [handleAction]);
 
-  const handleToggleSound = () => {
-    setMuted(sound.toggleMute());
-  };
-
-  const handleOpenScores = () => {
-    setShowSummary(false);
-    setModalOpen(true);
-  };
-
-  const handleResetScores = () => {
-    const empty = resetSmackScores();
-    scoresRef.current = empty;
-    setScores(empty);
-    setShowSummary(false);
-  };
-
   const sessionTotal = sessionHits.reduce((a, b) => a + b, 0);
   const sessionBest = sessionHits.length > 0 ? Math.max(...sessionHits) : 0;
 
   return (
-    <div id="app" className="grinch-app">
+    <div id="app" className="game-app grinch-app">
       <GameHud
         emoji="🎄"
         title="Smack the Grinch"
@@ -303,8 +253,12 @@ export function SmackTheGrinchGame() {
           { label: "TRY", value: `${Math.min(currentTry, MAX_TRIES)} / ${MAX_TRIES}` },
         ]}
         muted={muted}
-        onToggleSound={handleToggleSound}
-        onOpenScores={handleOpenScores}
+        onToggleSound={() => setMuted(sound.toggleMute())}
+        onOpenScores={() => {
+          setShowSummary(false);
+          setModalOpen(true);
+        }}
+        scoresAriaLabel="Leaderboard"
       />
 
       {toast && (
@@ -348,29 +302,10 @@ export function SmackTheGrinchGame() {
       </main>
 
       {modalOpen && (
-        <div
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setModalOpen(false);
-          }}
-        >
-          <div className="modal">
-            <div className="modal-header">
-              <h2 id="modal-title">🏆 High Scores</h2>
-              <button
-                className="close-btn"
-                type="button"
-                aria-label="Close"
-                onClick={() => setModalOpen(false)}
-              >
-                ✕
-              </button>
-            </div>
-
-            {showSummary && sessionHits.length > 0 && (
+        <ScoreModal
+          title="🏆 High Scores"
+          headerSlot={
+            showSummary && sessionHits.length > 0 ? (
               <div className="session-summary">
                 <div className="summary-row">
                   <span>5-Try Total</span>
@@ -388,47 +323,29 @@ export function SmackTheGrinchGame() {
                   ))}
                 </div>
               </div>
-            )}
-
-            <div className="stats-grid">
-              <div className="stat-box">
-                <div className="stat-label">All-Time Best Hit</div>
-                <div className="stat-val gold">{scores.bestHit.toFixed(1)}m</div>
-              </div>
-              <div className="stat-box">
-                <div className="stat-label">Best 5-Try Total</div>
-                <div className="stat-val">{scores.bestTotal.toFixed(1)}m</div>
-              </div>
-            </div>
-
-            <div className="board-section">
-              <h3>Top 5 Hits (Saved in Browser)</h3>
-              <ol className="score-list">
-                {scores.topHits.length === 0 ? (
-                  <li>
-                    <span>No smacks yet — take a swing!</span>
-                  </li>
-                ) : (
-                  scores.topHits.map((item, idx) => (
-                    <li key={`${item.dist}-${item.date}-${idx}`}>
-                      <strong>{item.dist.toFixed(1)}m</strong>
-                      <span className="score-date">{item.date}</span>
-                    </li>
-                  ))
-                )}
-              </ol>
-            </div>
-
-            <div className="modal-actions">
-              <button className="primary-btn" type="button" onClick={startNewSession}>
-                Play 5-Try Round
-              </button>
-              <button className="danger-btn" type="button" onClick={handleResetScores}>
-                Reset
-              </button>
-            </div>
-          </div>
-        </div>
+            ) : undefined
+          }
+          stats={[
+            { label: "All-Time Best Hit", value: `${scores.bestHit.toFixed(1)}m`, gold: true },
+            { label: "Best 5-Try Total", value: `${scores.bestTotal.toFixed(1)}m` },
+          ]}
+          listHeading="Top 5 Hits (Saved in Browser)"
+          entries={scores.topHits.map((item, idx) => ({
+            key: `${item.dist}-${item.date}-${idx}`,
+            left: <strong>{item.dist.toFixed(1)}m</strong>,
+            right: <span className="score-date">{item.date}</span>,
+          }))}
+          emptyText="No smacks yet — take a swing!"
+          primaryLabel="Play 5-Try Round"
+          onPrimary={startNewSession}
+          onClose={() => setModalOpen(false)}
+          onReset={() => {
+            const empty = resetSmackScores();
+            scoresRef.current = empty;
+            setScores(empty);
+            setShowSummary(false);
+          }}
+        />
       )}
     </div>
   );

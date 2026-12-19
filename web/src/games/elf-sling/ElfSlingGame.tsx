@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { sound } from "../../shared/audio";
+import { GameHud } from "../../shared/components/GameHud";
+import { ScoreModal } from "../../shared/components/ScoreModal";
+import { useGameCanvas } from "../../shared/hooks/useGameCanvas";
 import {
   loadElfSlingScores,
   resetElfSlingScores,
@@ -49,7 +52,6 @@ function playFanfare(): void {
 export function ElfSlingGame() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const worldRef = useRef<ElfSlingWorld | null>(null);
-  const dprRef = useRef(1);
 
   const [scores, setScores] = useState<ElfSlingScores>(() => loadElfSlingScores());
   const scoresRef = useRef(scores);
@@ -222,95 +224,61 @@ export function ElfSlingGame() {
     setPhase("SETUP");
   }, [clearCpuTimer]);
 
-  // Canvas setup & RAF loop
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+  useEffect(() => clearCpuTimer, [clearCpuTimer]);
 
-    const syncSize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      dprRef.current = dpr;
-      const width = canvas.clientWidth || window.innerWidth;
-      const height = canvas.clientHeight || window.innerHeight;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
+  useGameCanvas(canvasRef, {
+    onResize: (width, height) => {
       if (!worldRef.current) {
         worldRef.current = createElfSlingWorld(width, height);
       } else {
         resizeElfSlingWorld(worldRef.current, width, height);
       }
-    };
-
-    syncSize();
-    window.addEventListener("resize", syncSize);
-
-    let rafId = 0;
-    let lastTs = 0;
-
-    const loop = (ts: number) => {
-      if (!lastTs) lastTs = ts;
-      const dt = Math.min(0.05, (ts - lastTs) / 1000);
-      lastTs = ts;
-
+    },
+    onFrame: (ctx, dt, dpr) => {
       const world = worldRef.current;
-      if (world) {
-        const activePlayer = playersRef.current[activeIndexRef.current];
-        const events = stepElfSlingWorld(world, dt, Boolean(activePlayer?.isCpu));
-        if (events.length > 0) {
-          playElfSfx(events);
-          if (events.includes("release") && phaseRef.current === "SWINGING") {
-            phaseRef.current = "FLYING";
-            setPhase("FLYING");
-          }
-          if (events.includes("landed")) {
-            handleTurnLanded();
-          }
+      if (!world) return;
+      const activePlayer = playersRef.current[activeIndexRef.current];
+      const events = stepElfSlingWorld(world, dt, Boolean(activePlayer?.isCpu));
+      if (events.length > 0) {
+        playElfSfx(events);
+        if (events.includes("release") && phaseRef.current === "SWINGING") {
+          phaseRef.current = "FLYING";
+          setPhase("FLYING");
         }
-
-        if (world.phase === "SWINGING") {
-          const nextTimer = `${world.timeLeft.toFixed(1)}s`;
-          if (nextTimer !== lastTimerRef.current) {
-            lastTimerRef.current = nextTimer;
-            setTimerLabel(nextTimer);
-          }
-          const energy = getSwingEnergy(world);
-          const pct = Math.round(energy * 100);
-          setPowerPct(pct);
-          const sweet = isReleaseSweetSpot(world);
-          setSweetSpot(sweet);
-          setRhythmHint(
-            sweet
-              ? "RELEASE NOW!"
-              : energy > 0.85
-                ? "Max power — wait for upswing!"
-                : "Building speed..."
-          );
-        } else if (world.phase === "FLYING") {
-          const nextDist = `${getElfDistanceMeters(world).toFixed(1)}m`;
-          if (nextDist !== lastDistRef.current) {
-            lastDistRef.current = nextDist;
-            setDistLabel(nextDist);
-          }
+        if (events.includes("landed")) {
+          handleTurnLanded();
         }
-
-        renderElfSlingWorld(ctx, world, dprRef.current, activePlayer);
       }
 
-      rafId = window.requestAnimationFrame(loop);
-    };
+      if (world.phase === "SWINGING") {
+        const nextTimer = `${world.timeLeft.toFixed(1)}s`;
+        if (nextTimer !== lastTimerRef.current) {
+          lastTimerRef.current = nextTimer;
+          setTimerLabel(nextTimer);
+        }
+        const energy = getSwingEnergy(world);
+        setPowerPct(Math.round(energy * 100));
+        const sweet = isReleaseSweetSpot(world);
+        setSweetSpot(sweet);
+        setRhythmHint(
+          sweet
+            ? "RELEASE NOW!"
+            : energy > 0.85
+              ? "Max power — wait for upswing!"
+              : "Building speed..."
+        );
+      } else if (world.phase === "FLYING") {
+        const nextDist = `${getElfDistanceMeters(world).toFixed(1)}m`;
+        if (nextDist !== lastDistRef.current) {
+          lastDistRef.current = nextDist;
+          setDistLabel(nextDist);
+        }
+      }
 
-    rafId = window.requestAnimationFrame(loop);
+      renderElfSlingWorld(ctx, world, dpr, activePlayer);
+    },
+  });
 
-    return () => {
-      clearCpuTimer();
-      window.cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", syncSize);
-    };
-  }, [clearCpuTimer, handleTurnLanded]);
-
-  // Keyboard controls
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const activePlayer = playersRef.current[activeIndexRef.current];
@@ -328,10 +296,7 @@ export function ElfSlingGame() {
       ) {
         e.preventDefault();
         beginSwing();
-      } else if (
-        phaseRef.current === "LANDED" &&
-        (e.code === "Space" || e.code === "Enter")
-      ) {
+      } else if (phaseRef.current === "LANDED" && (e.code === "Space" || e.code === "Enter")) {
         e.preventDefault();
         advanceTurn();
       }
@@ -345,50 +310,23 @@ export function ElfSlingGame() {
   const medals = ["🥇", "🥈", "🥉", "4th"];
 
   return (
-    <div id="app" className="elf-sling-app">
-      <header className="hud">
-        <div className="hud-left">
-          <Link to="/" className="back-btn" aria-label="Back to ublav Games">
-            ← Games
-          </Link>
+    <div id="app" className="game-app elf-sling-app">
+      <GameHud
+        leftExtra={
           <div className="turn-badge">
             <span className="turn-dot" style={{ background: activePlayer.color }} />
             <span>{activePlayer.name}</span>
           </div>
-          <div className="pills">
-            <div className="pill">
-              <span className="label">DIST</span>
-              <span className="val">{distLabel}</span>
-            </div>
-            <div className="pill">
-              <span className="label">TIME</span>
-              <span className="val">{timerLabel}</span>
-            </div>
-            <div className="pill">
-              <span className="label">BEST</span>
-              <span className="val gold">{scores.best.toFixed(1)}m</span>
-            </div>
-          </div>
-        </div>
-        <div className="hud-right">
-          <button
-            className="icon-btn"
-            type="button"
-            aria-label="Toggle sound"
-            onClick={() => setMuted(sound.toggleMute())}
-          >
-            {muted ? "🔇" : "🔊"}
-          </button>
-          <button
-            className="icon-btn"
-            type="button"
-            aria-label="High Scores"
-            onClick={() => setScoresOpen(true)}
-          >
-            🏆
-          </button>
-        </div>
-      </header>
+        }
+        pills={[
+          { label: "DIST", value: distLabel },
+          { label: "TIME", value: timerLabel },
+          { label: "BEST", value: `${scores.best.toFixed(1)}m`, gold: true },
+        ]}
+        muted={muted}
+        onToggleSound={() => setMuted(sound.toggleMute())}
+        onOpenScores={() => setScoresOpen(true)}
+      />
 
       <main className="stage">
         <canvas
@@ -553,68 +491,28 @@ export function ElfSlingGame() {
         )}
 
         {scoresOpen && (
-          <div
-            className="modal-backdrop"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Elf Sling Records"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) setScoresOpen(false);
+          <ScoreModal
+            title="🏆 Elf Sling Records"
+            ariaLabel="Elf Sling Records"
+            stats={[{ label: "All-Time Record", value: `${scores.best.toFixed(1)}m`, gold: true }]}
+            listHeading="Top 5 Flights (Saved in Browser)"
+            entries={scores.top.map((item, i) => ({
+              key: `${item.name}-${item.dist}-${i}`,
+              left: (
+                <span>
+                  #{i + 1} {item.name}
+                </span>
+              ),
+              right: <strong>{item.dist.toFixed(1)}m</strong>,
+            }))}
+            emptyText="No flights yet — grab the rope!"
+            onClose={() => setScoresOpen(false)}
+            onReset={() => {
+              const empty = resetElfSlingScores();
+              scoresRef.current = empty;
+              setScores(empty);
             }}
-          >
-            <div className="modal">
-              <div className="modal-header">
-                <h2>🏆 Elf Sling Records</h2>
-                <button
-                  className="close-btn"
-                  type="button"
-                  aria-label="Close"
-                  onClick={() => setScoresOpen(false)}
-                >
-                  ✕
-                </button>
-              </div>
-              <div className="stat-box">
-                <div className="stat-label">All-Time Record</div>
-                <div className="stat-val gold">{scores.best.toFixed(1)}m</div>
-              </div>
-              <div className="board-section">
-                <h3>Top 5 Flights (Saved in Browser)</h3>
-                <ol className="score-list">
-                  {scores.top.length === 0 ? (
-                    <li>
-                      <span>No flights yet — grab the rope!</span>
-                    </li>
-                  ) : (
-                    scores.top.map((item, i) => (
-                      <li key={`${item.name}-${item.dist}-${i}`}>
-                        <span>
-                          #{i + 1} {item.name}
-                        </span>
-                        <strong>{item.dist.toFixed(1)}m</strong>
-                      </li>
-                    ))
-                  )}
-                </ol>
-              </div>
-              <div className="modal-actions">
-                <button className="primary-btn" type="button" onClick={() => setScoresOpen(false)}>
-                  Back to Game
-                </button>
-                <button
-                  className="danger-btn"
-                  type="button"
-                  onClick={() => {
-                    const empty = resetElfSlingScores();
-                    scoresRef.current = empty;
-                    setScores(empty);
-                  }}
-                >
-                  Reset
-                </button>
-              </div>
-            </div>
-          </div>
+          />
         )}
       </main>
     </div>

@@ -68,7 +68,7 @@ export const GAMES: GameEntry[] = [
     artClass: "sleigh-art",
     description:
       "Fly Santa's sleigh through the starry Christmas night! Tap to soar between candy-cane towers, snowy chimneys, and floating presents.",
-    implemented: false,
+    implemented: true,
     getBestLabel: () => {
       const data = readJsonStorage<{ best?: number }>(STORAGE_KEYS.jingleSleigh, {});
       const best = Number(data.best) || 0;
@@ -83,7 +83,7 @@ export const GAMES: GameEntry[] = [
     artClass: "nutcracker-art",
     description:
       "Slingshot glossy Christmas baubles into towering stacks of Nutcrackers! You get 3 baubles per level — topple 3, then 5, and climb as high as you can.",
-    implemented: false,
+    implemented: true,
     getBestLabel: () => {
       const data = readJsonStorage<{ bestLevel?: number }>(STORAGE_KEYS.nutcracker, {});
       const bestLv = Number(data.bestLevel) || 1;
@@ -98,7 +98,7 @@ export const GAMES: GameEntry[] = [
     artClass: "elfjump-art",
     description:
       "Bounce an elf sky-high up the North Pole on candy canes! Watch out for moving peppermint canes and frosted canes that snap in half after one jump.",
-    implemented: false,
+    implemented: true,
     getBestLabel: () => {
       const data = readJsonStorage<{ best?: number }>(STORAGE_KEYS.elfJump, {});
       const bestM = Number(data.best) || 0;
@@ -113,7 +113,7 @@ export const GAMES: GameEntry[] = [
     artClass: "rudolph-art",
     description:
       "Endless Christmas sprint! Swipe up to leap over snowmen, gift stacks, and ice spikes — swipe down to duck under Christmas robins, toy biplanes, and bauble comets.",
-    implemented: false,
+    implemented: true,
     getBestLabel: () => {
       const data = readJsonStorage<{ best?: number }>(STORAGE_KEYS.rudolphRun, {});
       const bestM = Number(data.best) || 0;
