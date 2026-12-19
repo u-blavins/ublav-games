@@ -48,7 +48,6 @@ export function JingleSleighGame() {
 
   const [scores, setScores] = useState<JingleSleighScores>(() => loadJingleSleighScores());
   const scoresRef = useRef(scores);
-  scoresRef.current = scores;
 
   const [score, setScore] = useState(0);
   const lastScoreRef = useRef(0);
@@ -58,8 +57,15 @@ export function JingleSleighGame() {
   const [death, setDeath] = useState<DeathInfo | null>(null);
   const [scoresOpen, setScoresOpen] = useState(false);
   const scoresOpenRef = useRef(false);
-  scoresOpenRef.current = scoresOpen;
   const [muted, setMuted] = useState(() => sound.isMuted());
+
+  useEffect(() => {
+    scoresRef.current = scores;
+  }, [scores]);
+
+  useEffect(() => {
+    scoresOpenRef.current = scoresOpen;
+  }, [scoresOpen]);
 
   const handleReset = useCallback(() => {
     const world = worldRef.current;

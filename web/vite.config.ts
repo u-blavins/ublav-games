@@ -11,7 +11,7 @@ export default defineConfig({
       manifest: {
         name: "ublav Games",
         short_name: "ublav Games",
-        description: "Mobile-friendly Christmas arcade games — Smack the Grinch, Elf Sling & Reindeer Dash.",
+        description: "Quick, mobile-friendly browser arcade games — playable offline with local high scores.",
         start_url: "/",
         scope: "/",
         display: "standalone",

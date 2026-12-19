@@ -40,7 +40,6 @@ export function ElfJumpGame() {
 
   const [scores, setScores] = useState<ElfJumpScores>(() => loadElfJumpScores());
   const scoresRef = useRef<ElfJumpScores>(scores);
-  scoresRef.current = scores;
 
   const [score, setScore] = useState(0);
   const lastScoreRef = useRef(0);
@@ -51,7 +50,14 @@ export function ElfJumpGame() {
   const [muted, setMuted] = useState(() => sound.isMuted());
 
   const modalOpenRef = useRef(modalOpen);
-  modalOpenRef.current = modalOpen;
+
+  useEffect(() => {
+    scoresRef.current = scores;
+  }, [scores]);
+
+  useEffect(() => {
+    modalOpenRef.current = modalOpen;
+  }, [modalOpen]);
 
   const handleRetry = useCallback(() => {
     const world = worldRef.current;

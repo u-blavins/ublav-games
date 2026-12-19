@@ -47,15 +47,12 @@ export function SmackTheGrinchGame() {
 
   const [scores, setScores] = useState<SmackScores>(() => loadSmackScores());
   const scoresRef = useRef<SmackScores>(scores);
-  scoresRef.current = scores;
 
   const [currentTry, setCurrentTry] = useState(1);
   const currentTryRef = useRef(1);
-  currentTryRef.current = currentTry;
 
   const [sessionHits, setSessionHits] = useState<number[]>([]);
   const sessionHitsRef = useRef<number[]>([]);
-  sessionHitsRef.current = sessionHits;
 
   const [distLabel, setDistLabel] = useState("0.0m");
   const lastDistLabelRef = useRef("0.0m");
@@ -72,7 +69,22 @@ export function SmackTheGrinchGame() {
   const [toast, setToast] = useState<string | null>(null);
 
   const modalOpenRef = useRef(modalOpen);
-  modalOpenRef.current = modalOpen;
+
+  useEffect(() => {
+    scoresRef.current = scores;
+  }, [scores]);
+
+  useEffect(() => {
+    currentTryRef.current = currentTry;
+  }, [currentTry]);
+
+  useEffect(() => {
+    sessionHitsRef.current = sessionHits;
+  }, [sessionHits]);
+
+  useEffect(() => {
+    modalOpenRef.current = modalOpen;
+  }, [modalOpen]);
 
   useEffect(() => {
     const { scores: merged, imported } = mergeMigratedSmackScores(

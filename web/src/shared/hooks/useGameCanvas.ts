@@ -10,7 +10,10 @@ export function useGameCanvas(
   callbacks: UseGameCanvasCallbacks
 ): void {
   const callbacksRef = useRef(callbacks);
-  callbacksRef.current = callbacks;
+
+  useEffect(() => {
+    callbacksRef.current = callbacks;
+  }, [callbacks]);
 
   useEffect(() => {
     const canvas = canvasRef.current;

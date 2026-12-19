@@ -7,11 +7,10 @@ export function ComingSoonPage() {
 
   return (
     <div className="shell" style={{ justifyContent: "center", alignItems: "center", textAlign: "center" }}>
-      <div style={{ fontSize: "4rem", marginBottom: "1rem" }}>{game?.emoji ?? "🎄"}</div>
-      <h1 style={{ margin: "0 0 0.5rem" }}>{game?.title ?? "Game"}</h1>
+      <div style={{ fontSize: "4rem", marginBottom: "1rem" }}>{game?.emoji ?? "🕹️"}</div>
+      <h1 style={{ margin: "0 0 0.5rem" }}>{game?.title ?? "Coming Soon"}</h1>
       <p style={{ color: "var(--muted)", maxWidth: 420, margin: "0 0 1.5rem", lineHeight: 1.5 }}>
-        This game is queued for migration from the vanilla Canvas bundle into React + TypeScript.
-        Smack the Grinch is live now as our pilot!
+        This game isn&apos;t available yet. Head back to the arcade to play our live browser games!
       </p>
       <Link
         to="/"

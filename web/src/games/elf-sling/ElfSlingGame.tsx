@@ -55,11 +55,9 @@ export function ElfSlingGame() {
 
   const [scores, setScores] = useState<ElfSlingScores>(() => loadElfSlingScores());
   const scoresRef = useRef(scores);
-  scoresRef.current = scores;
 
   const [phase, setPhase] = useState<ElfSlingPhase>("SETUP");
   const phaseRef = useRef<ElfSlingPhase>("SETUP");
-  phaseRef.current = phase;
 
   const [humanCount, setHumanCount] = useState(4);
   const [customNames, setCustomNames] = useState<string[]>(() =>
@@ -67,11 +65,25 @@ export function ElfSlingGame() {
   );
   const [players, setPlayers] = useState<ElfPlayer[]>(() => createPlayers(4));
   const playersRef = useRef(players);
-  playersRef.current = players;
 
   const [activeIndex, setActiveIndex] = useState(0);
   const activeIndexRef = useRef(0);
-  activeIndexRef.current = activeIndex;
+
+  useEffect(() => {
+    scoresRef.current = scores;
+  }, [scores]);
+
+  useEffect(() => {
+    phaseRef.current = phase;
+  }, [phase]);
+
+  useEffect(() => {
+    playersRef.current = players;
+  }, [players]);
+
+  useEffect(() => {
+    activeIndexRef.current = activeIndex;
+  }, [activeIndex]);
 
   const [distLabel, setDistLabel] = useState("0.0m");
   const lastDistRef = useRef("0.0m");

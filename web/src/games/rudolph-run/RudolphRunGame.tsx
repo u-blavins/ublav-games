@@ -46,7 +46,6 @@ export function RudolphRunGame() {
 
   const [scores, setScores] = useState<RudolphRunScores>(() => loadRudolphRunScores());
   const scoresRef = useRef(scores);
-  scoresRef.current = scores;
 
   const [distance, setDistance] = useState(0);
   const lastDistanceRef = useRef(0);
@@ -56,8 +55,15 @@ export function RudolphRunGame() {
   const [death, setDeath] = useState<DeathInfo | null>(null);
   const [scoresOpen, setScoresOpen] = useState(false);
   const scoresOpenRef = useRef(false);
-  scoresOpenRef.current = scoresOpen;
   const [muted, setMuted] = useState(() => sound.isMuted());
+
+  useEffect(() => {
+    scoresRef.current = scores;
+  }, [scores]);
+
+  useEffect(() => {
+    scoresOpenRef.current = scoresOpen;
+  }, [scoresOpen]);
 
   const handleReset = useCallback(() => {
     const world = worldRef.current;

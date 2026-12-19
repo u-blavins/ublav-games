@@ -6,7 +6,7 @@ export function HomePage() {
   return (
     <div className="shell">
       <header className="hero">
-        <div className="eyebrow">🎄 ublav Christmas Arcade</div>
+        <div className="eyebrow">🕹️ ublav Games Arcade</div>
         <h1>ublav Games</h1>
         <p className="subtitle">
           Quick, mobile-friendly browser games — scores saved locally in your browser.
@@ -25,9 +25,7 @@ export function HomePage() {
               <p>{game.description}</p>
               <div className="card-footer">
                 <span className="best-pill">{game.getBestLabel()}</span>
-                <span className="play-cta">
-                  {game.implemented ? "Play →" : "Coming in migration →"}
-                </span>
+                <span className="play-cta">Play →</span>
               </div>
             </div>
           </Link>

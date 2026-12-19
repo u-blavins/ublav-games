@@ -1,13 +1,6 @@
 output "acm_validation_records" {
   description = "DNS CNAME records to add in your DNS provider to validate the wildcard ACM certificate"
-  value = [
-    for dvo in aws_acm_certificate.preview.domain_validation_options : {
-      domain = dvo.domain_name
-      name   = dvo.resource_record_name
-      type   = dvo.resource_record_type
-      value  = dvo.resource_record_value
-    }
-  ]
+  value       = module.site.acm_validation_records
 }
 
 output "wildcard_domain" {
@@ -17,15 +10,15 @@ output "wildcard_domain" {
 
 output "cloudfront_domain_name" {
   description = "Preview CloudFront distribution domain name (point your wildcard ALIAS/CNAME record here)"
-  value       = aws_cloudfront_distribution.preview.domain_name
+  value       = module.site.cloudfront_domain_name
 }
 
 output "cloudfront_distribution_id" {
   description = "Preview CloudFront distribution ID"
-  value       = aws_cloudfront_distribution.preview.id
+  value       = module.site.cloudfront_distribution_id
 }
 
 output "preview_bucket_name" {
   description = "Private S3 bucket storing PR preview builds"
-  value       = aws_s3_bucket.preview.id
+  value       = module.site.site_bucket_name
 }

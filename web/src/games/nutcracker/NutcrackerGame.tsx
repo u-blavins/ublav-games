@@ -81,7 +81,6 @@ export function NutcrackerGame() {
 
   const [scores, setScores] = useState<NutcrackerScores>(() => loadNutcrackerScores());
   const scoresRef = useRef<NutcrackerScores>(scores);
-  scoresRef.current = scores;
 
   const initialLevel = Math.max(1, scores.bestLevel);
   const [hudState, setHudState] = useState<{
@@ -103,14 +102,24 @@ export function NutcrackerGame() {
   const [aimHintVisible, setAimHintVisible] = useState(initialLevel === 1);
   const [isPortraitLocked, setIsPortraitLocked] = useState(false);
   const portraitLockedRef = useRef(false);
-  portraitLockedRef.current = isPortraitLocked;
 
   const [levelsOpen, setLevelsOpen] = useState(false);
   const [scoresOpen, setScoresOpen] = useState(false);
   const modalOpenRef = useRef(false);
-  modalOpenRef.current = levelsOpen || scoresOpen;
 
   const [muted, setMuted] = useState(() => sound.isMuted());
+
+  useEffect(() => {
+    scoresRef.current = scores;
+  }, [scores]);
+
+  useEffect(() => {
+    portraitLockedRef.current = isPortraitLocked;
+  }, [isPortraitLocked]);
+
+  useEffect(() => {
+    modalOpenRef.current = levelsOpen || scoresOpen;
+  }, [levelsOpen, scoresOpen]);
 
   const syncHudFromWorld = useCallback((world: WorldState) => {
     const nextStanding = standingCount(world);

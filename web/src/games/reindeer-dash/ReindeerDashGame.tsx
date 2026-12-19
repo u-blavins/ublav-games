@@ -45,7 +45,6 @@ export function ReindeerDashGame() {
 
   const [scores, setScores] = useState<ReindeerDashScores>(() => loadReindeerDashScores());
   const scoresRef = useRef(scores);
-  scoresRef.current = scores;
 
   const [score, setScore] = useState(0);
   const lastScoreRef = useRef(0);
@@ -55,8 +54,15 @@ export function ReindeerDashGame() {
   const [death, setDeath] = useState<DeathInfo | null>(null);
   const [scoresOpen, setScoresOpen] = useState(false);
   const scoresOpenRef = useRef(false);
-  scoresOpenRef.current = scoresOpen;
   const [muted, setMuted] = useState(() => sound.isMuted());
+
+  useEffect(() => {
+    scoresRef.current = scores;
+  }, [scores]);
+
+  useEffect(() => {
+    scoresOpenRef.current = scoresOpen;
+  }, [scoresOpen]);
 
   const handleMove = useCallback((dir: Direction) => {
     if (scoresOpenRef.current) return;

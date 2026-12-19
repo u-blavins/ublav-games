@@ -1,11 +1,13 @@
 # CloudFront Standard Logging (v2) to a private S3 bucket (ACLs disabled, 30-day auto-expiry)
 
 resource "aws_s3_bucket" "logs" {
+  count  = var.enable_logging ? 1 : 0
   bucket = local.logs_bucket_name
 }
 
 resource "aws_s3_bucket_public_access_block" "logs" {
-  bucket = aws_s3_bucket.logs.id
+  count  = var.enable_logging ? 1 : 0
+  bucket = aws_s3_bucket.logs[0].id
 
   block_public_acls       = true
   block_public_policy     = true
@@ -14,7 +16,8 @@ resource "aws_s3_bucket_public_access_block" "logs" {
 }
 
 resource "aws_s3_bucket_ownership_controls" "logs" {
-  bucket = aws_s3_bucket.logs.id
+  count  = var.enable_logging ? 1 : 0
+  bucket = aws_s3_bucket.logs[0].id
 
   rule {
     object_ownership = "BucketOwnerEnforced"
@@ -22,7 +25,8 @@ resource "aws_s3_bucket_ownership_controls" "logs" {
 }
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "logs" {
-  bucket = aws_s3_bucket.logs.id
+  count  = var.enable_logging ? 1 : 0
+  bucket = aws_s3_bucket.logs[0].id
 
   rule {
     apply_server_side_encryption_by_default {
@@ -33,7 +37,8 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "logs" {
 }
 
 resource "aws_s3_bucket_lifecycle_configuration" "logs" {
-  bucket = aws_s3_bucket.logs.id
+  count  = var.enable_logging ? 1 : 0
+  bucket = aws_s3_bucket.logs[0].id
 
   rule {
     id     = "expire-access-logs-30d"
@@ -48,6 +53,8 @@ resource "aws_s3_bucket_lifecycle_configuration" "logs" {
 }
 
 data "aws_iam_policy_document" "logs_delivery" {
+  count = var.enable_logging ? 1 : 0
+
   statement {
     sid    = "AllowLogDeliveryWrite"
     effect = "Allow"
@@ -58,7 +65,7 @@ data "aws_iam_policy_document" "logs_delivery" {
     }
 
     actions   = ["s3:PutObject"]
-    resources = ["${aws_s3_bucket.logs.arn}/AWSLogs/${data.aws_caller_identity.current.account_id}/CloudFront/*"]
+    resources = ["${aws_s3_bucket.logs[0].arn}/AWSLogs/${data.aws_caller_identity.current.account_id}/CloudFront/*"]
 
     condition {
       test     = "StringEquals"
@@ -84,8 +91,8 @@ data "aws_iam_policy_document" "logs_delivery" {
 
     actions = ["s3:*"]
     resources = [
-      aws_s3_bucket.logs.arn,
-      "${aws_s3_bucket.logs.arn}/*",
+      aws_s3_bucket.logs[0].arn,
+      "${aws_s3_bucket.logs[0].arn}/*",
     ]
 
     condition {
@@ -97,11 +104,13 @@ data "aws_iam_policy_document" "logs_delivery" {
 }
 
 resource "aws_s3_bucket_policy" "logs" {
-  bucket = aws_s3_bucket.logs.id
-  policy = data.aws_iam_policy_document.logs_delivery.json
+  count  = var.enable_logging ? 1 : 0
+  bucket = aws_s3_bucket.logs[0].id
+  policy = data.aws_iam_policy_document.logs_delivery[0].json
 }
 
 resource "aws_cloudwatch_log_delivery_source" "cloudfront" {
+  count    = var.enable_logging ? 1 : 0
   provider = aws.us_east_1
 
   name         = "${var.project_name}-cloudfront-access-logs"
@@ -110,20 +119,22 @@ resource "aws_cloudwatch_log_delivery_source" "cloudfront" {
 }
 
 resource "aws_cloudwatch_log_delivery_destination" "s3" {
+  count    = var.enable_logging ? 1 : 0
   provider = aws.us_east_1
 
   name = "${var.project_name}-s3-logs-destination"
 
   delivery_destination_configuration {
-    destination_resource_arn = aws_s3_bucket.logs.arn
+    destination_resource_arn = aws_s3_bucket.logs[0].arn
   }
 }
 
 resource "aws_cloudwatch_log_delivery" "cloudfront_to_s3" {
+  count    = var.enable_logging ? 1 : 0
   provider = aws.us_east_1
 
-  delivery_source_name     = aws_cloudwatch_log_delivery_source.cloudfront.name
-  delivery_destination_arn = aws_cloudwatch_log_delivery_destination.s3.arn
+  delivery_source_name     = aws_cloudwatch_log_delivery_source.cloudfront[0].name
+  delivery_destination_arn = aws_cloudwatch_log_delivery_destination.s3[0].arn
 
   depends_on = [aws_s3_bucket_policy.logs]
 }

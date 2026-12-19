@@ -14,43 +14,19 @@ resource "aws_cloudfront_origin_access_control" "site" {
   signing_protocol                  = "sigv4"
 }
 
-# Cleanly redirect /game -> /game/ (so relative assets work) and rewrite /game/ -> /game/index.html
-resource "aws_cloudfront_function" "directory_index" {
-  name    = "${var.project_name}-directory-index"
+resource "aws_cloudfront_function" "viewer_request" {
+  name    = var.viewer_request_function_name
   runtime = "cloudfront-js-2.0"
-  comment = "Redirect extensionless paths to trailing slash and serve directory index.html"
+  comment = var.viewer_request_function_comment
   publish = true
-
-  code = <<-EOF
-    function handler(event) {
-      var request = event.request;
-      var uri = request.uri;
-
-      if (uri.endsWith('/')) {
-        request.uri += 'index.html';
-        return request;
-      }
-
-      if (!uri.includes('.')) {
-        return {
-          statusCode: 301,
-          statusDescription: 'Moved Permanently',
-          headers: {
-            location: { value: uri + '/' }
-          }
-        };
-      }
-
-      return request;
-    }
-  EOF
+  code    = var.viewer_request_function_code
 }
 
 resource "aws_cloudfront_distribution" "site" {
   enabled             = true
   is_ipv6_enabled     = true
   comment             = "${var.display_name} (${var.domain_name})"
-  default_root_object = "index.html"
+  default_root_object = var.default_root_object
   aliases             = [var.domain_name]
   price_class         = "PriceClass_100"
 
@@ -71,7 +47,7 @@ resource "aws_cloudfront_distribution" "site" {
 
     function_association {
       event_type   = "viewer-request"
-      function_arn = aws_cloudfront_function.directory_index.arn
+      function_arn = aws_cloudfront_function.viewer_request.arn
     }
   }
 
