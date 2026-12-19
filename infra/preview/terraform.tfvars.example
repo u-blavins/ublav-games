@@ -1,0 +1,6 @@
+base_domain_name = "games.example.com"
+aws_region       = "eu-west-1"
+# aws_profile    = "my-aws-profile"
+project_name     = "christmas-games-preview"
+display_name     = "Christmas Games PR Previews"
+environment      = "dev"

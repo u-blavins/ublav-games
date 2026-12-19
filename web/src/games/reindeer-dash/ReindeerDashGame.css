@@ -1,0 +1,49 @@
+.reindeer-dash-app .dpad {
+  position: absolute;
+  right: 0.9rem;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.9rem);
+  z-index: 12;
+  display: grid;
+  grid-template-areas:
+    ". up ."
+    "left down right";
+  gap: 0.35rem;
+  opacity: 0.85;
+}
+
+.reindeer-dash-app .dpad-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(11, 23, 42, 0.88);
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+  backdrop-filter: blur(6px);
+}
+
+.reindeer-dash-app .dpad-btn:active {
+  transform: scale(0.93);
+  background: rgba(74, 222, 128, 0.25);
+  border-color: var(--green);
+}
+
+.reindeer-dash-app .dpad-btn.up {
+  grid-area: up;
+}
+.reindeer-dash-app .dpad-btn.left {
+  grid-area: left;
+}
+.reindeer-dash-app .dpad-btn.down {
+  grid-area: down;
+}
+.reindeer-dash-app .dpad-btn.right {
+  grid-area: right;
+}
+
+.reindeer-dash-app .card-tag {
+  color: #f87171;
+}

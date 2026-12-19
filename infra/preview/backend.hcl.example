@@ -1,0 +1,2 @@
+bucket  = "my-tfstate-bucket-eu-west-1"
+profile = "my-aws-profile"

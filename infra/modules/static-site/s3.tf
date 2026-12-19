@@ -1,5 +1,6 @@
 resource "aws_s3_bucket" "site" {
-  bucket = local.bucket_name
+  bucket        = local.bucket_name
+  force_destroy = var.force_destroy
 }
 
 resource "aws_s3_bucket_public_access_block" "site" {
@@ -27,6 +28,23 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "site" {
       sse_algorithm = "AES256"
     }
     bucket_key_enabled = true
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "site" {
+  count = var.expiration_days != null ? 1 : 0
+
+  bucket = aws_s3_bucket.site.id
+
+  rule {
+    id     = "expire-stale-pr-previews"
+    status = "Enabled"
+
+    filter {}
+
+    expiration {
+      days = var.expiration_days
+    }
   }
 }
 
@@ -76,14 +94,4 @@ data "aws_iam_policy_document" "site_oac" {
 resource "aws_s3_bucket_policy" "site" {
   bucket = aws_s3_bucket.site.id
   policy = data.aws_iam_policy_document.site_oac.json
-}
-
-resource "aws_s3_object" "site_files" {
-  for_each = local.site_files
-
-  bucket       = aws_s3_bucket.site.id
-  key          = each.value
-  source       = "${local.site_dir}/${each.value}"
-  etag         = filemd5("${local.site_dir}/${each.value}")
-  content_type = lookup(local.mime_types, regex("\\.[^.]+$", each.value), "application/octet-stream")
 }

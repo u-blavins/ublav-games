@@ -1,0 +1,230 @@
+.elf-sling-app .turn-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 38px;
+  padding: 0 0.65rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(11, 23, 42, 0.88);
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.elf-sling-app .turn-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--green);
+}
+
+.elf-sling-app .controls {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.85rem);
+  transform: translateX(-50%);
+  width: min(520px, calc(100% - 1.25rem));
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  z-index: 12;
+}
+
+.elf-sling-app .meter-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: 12px;
+  background: rgba(11, 23, 42, 0.88);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+}
+
+.elf-sling-app .meter-label {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.elf-sling-app .meter-track {
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2);
+  overflow: hidden;
+}
+
+.elf-sling-app .meter-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #4ade80, #fbbf24);
+  transition: width 0.08s linear;
+}
+
+.elf-sling-app .rhythm-hint {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #38bdf8;
+  white-space: nowrap;
+}
+
+.elf-sling-app .btn-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+}
+
+.elf-sling-app .ctrl-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.8rem 0.7rem;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.08s ease, box-shadow 0.12s ease;
+}
+
+.elf-sling-app .ctrl-btn:active {
+  transform: scale(0.96);
+}
+
+.elf-sling-app .ctrl-main {
+  font-size: 1.05rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.elf-sling-app .ctrl-sub {
+  font-size: 0.7rem;
+  opacity: 0.85;
+  margin-top: 0.1rem;
+}
+
+.elf-sling-app .release-btn {
+  background: linear-gradient(135deg, #dc2626, #f59e0b);
+  color: #fffbeb;
+  border-color: rgba(253, 224, 71, 0.5);
+}
+
+.elf-sling-app .release-btn.sweet {
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.65);
+}
+
+.elf-sling-app .modal-desc {
+  margin: 0 0 1rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.elf-sling-app .setup-section {
+  margin-bottom: 0.85rem;
+}
+
+.elf-sling-app .setup-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 0.45rem;
+}
+
+.elf-sling-app .count-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.45rem;
+}
+
+.elf-sling-app .count-btn {
+  padding: 0.55rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(30, 41, 59, 0.6);
+  color: var(--text);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.elf-sling-app .count-btn.active {
+  background: rgba(34, 197, 94, 0.2);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.elf-sling-app .player-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.elf-sling-app .player-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.55);
+  border: 1px solid var(--border);
+}
+
+.elf-sling-app .player-row input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  outline: none;
+}
+
+.elf-sling-app .player-row input:disabled {
+  color: var(--muted);
+}
+
+.elf-sling-app .podium-list {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.elf-sling-app .podium-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.55);
+  border: 1px solid var(--border);
+  font-size: 0.92rem;
+}
+
+.elf-sling-app .podium-item.winner {
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.elf-sling-app .podium-left {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 800;
+}
+
+@media (max-width: 560px) {
+  .elf-sling-app .rhythm-hint,
+  .elf-sling-app .turn-badge {
+    display: none;
+  }
+}
