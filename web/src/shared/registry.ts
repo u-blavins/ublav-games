@@ -1,4 +1,10 @@
-import { loadElfSlingScores, loadSmackScores, readJsonStorage, STORAGE_KEYS } from "./storage";
+import {
+  loadElfSlingScores,
+  loadReindeerDashScores,
+  loadSmackScores,
+  readJsonStorage,
+  STORAGE_KEYS,
+} from "./storage";
 
 export interface GameEntry {
   slug: string;
@@ -48,10 +54,9 @@ export const GAMES: GameEntry[] = [
     artClass: "reindeer-art",
     description:
       "Hop Rudolph across snowy North Pole roads, floating river logs, and the Polar Express! Collect golden bells and dodge traffic as far as you can.",
-    implemented: false,
+    implemented: true,
     getBestLabel: () => {
-      const data = readJsonStorage<{ best?: number }>(STORAGE_KEYS.reindeerDash, {});
-      const best = Number(data.best) || 0;
+      const { best } = loadReindeerDashScores();
       return `Best: ${best}`;
     },
   },

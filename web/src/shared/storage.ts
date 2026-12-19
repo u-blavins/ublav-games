@@ -40,6 +40,24 @@ export const EMPTY_ELF_SLING_SCORES: ElfSlingScores = {
   top: [],
 };
 
+export interface ReindeerDashTopEntry {
+  score: number;
+  bells: number;
+  date: string;
+}
+
+export interface ReindeerDashScores {
+  best: number;
+  totalBells: number;
+  top: ReindeerDashTopEntry[];
+}
+
+export const EMPTY_REINDEER_DASH_SCORES: ReindeerDashScores = {
+  best: 0,
+  totalBells: 0,
+  top: [],
+};
+
 export function readJsonStorage<T>(key: string, fallback: T): T {
   try {
     const raw = window.localStorage.getItem(key);
@@ -109,6 +127,36 @@ export function saveElfSlingScores(scores: ElfSlingScores): void {
 export function resetElfSlingScores(): ElfSlingScores {
   const empty: ElfSlingScores = { best: 0, top: [] };
   saveElfSlingScores(empty);
+  return empty;
+}
+
+export function loadReindeerDashScores(): ReindeerDashScores {
+  const parsed = readJsonStorage<Partial<ReindeerDashScores>>(
+    STORAGE_KEYS.reindeerDash,
+    EMPTY_REINDEER_DASH_SCORES
+  );
+  return {
+    best: Number(parsed.best) || 0,
+    totalBells: Number(parsed.totalBells) || 0,
+    top: Array.isArray(parsed.top)
+      ? parsed.top
+          .map((item) => ({
+            score: Number(item?.score) || 0,
+            bells: Number(item?.bells) || 0,
+            date: String(item?.date ?? ""),
+          }))
+          .filter((item) => Number.isFinite(item.score) && item.score > 0)
+      : [],
+  };
+}
+
+export function saveReindeerDashScores(scores: ReindeerDashScores): void {
+  writeJsonStorage(STORAGE_KEYS.reindeerDash, scores);
+}
+
+export function resetReindeerDashScores(): ReindeerDashScores {
+  const empty: ReindeerDashScores = { best: 0, totalBells: 0, top: [] };
+  saveReindeerDashScores(empty);
   return empty;
 }
 
