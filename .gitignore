@@ -14,3 +14,10 @@ imports.tf
 .DS_Store
 .vscode/
 .idea/
+
+# Web app (Vite / React / Playwright)
+node_modules/
+web/dist/
+web/playwright-report/
+web/test-results/
+*.tsbuildinfo
